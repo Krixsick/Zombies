@@ -13,17 +13,21 @@ local PlayerService = require(script.Parent.PlayerService)
 local CombatService = {}
 
 local ZOMBIE_TAG = "Zombie"
-local BODY_PARTS = {
+-- Body hits split into chest and stomach, since guns can multiply them differently.
+local CHEST_PARTS = {
 	UpperTorso = true,
-	LowerTorso = true,
 	HumanoidRootPart = true,
 	Torso = true,
+}
+local STOMACH_PARTS = {
+	LowerTorso = true,
 }
 
 local lastMelee: { [Player]: number } = {}
 
--- Which part of the zombie did this shot hit? "Head", "Body" or "Limb", plus where it hit.
-function CombatService.hitRegion(model: Model, origin: Vector3, direction: Vector3): (string, Vector3?)
+-- Which part of the zombie did this shot hit? Returns the scoring region ("Head", "Body" or "Limb"),
+-- where it hit, and the damage zone ("Head", "Chest", "Stomach" or "Limb").
+function CombatService.hitRegion(model: Model, origin: Vector3, direction: Vector3): (string, Vector3?, string)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	local reach = direction.Unit * (direction.Magnitude + 10)
@@ -34,22 +38,24 @@ function CombatService.hitRegion(model: Model, origin: Vector3, direction: Vecto
 		params.FilterDescendantsInstances = { head }
 		local headHit = workspace:Raycast(origin, reach, params)
 		if headHit then
-			return "Head", headHit.Position
+			return "Head", headHit.Position, "Head"
 		end
 	end
 
 	params.FilterDescendantsInstances = { model }
 	local result = workspace:Raycast(origin, reach, params) or workspace:Spherecast(origin, 0.5, reach, params)
 	if not result then
-		return "Body", nil
+		return "Body", nil, "Chest"
 	end
 	local name = result.Instance.Name
 	if name == "Head" or name == "Eye" then
-		return "Head", result.Position
-	elseif BODY_PARTS[name] then
-		return "Body", result.Position
+		return "Head", result.Position, "Head"
+	elseif CHEST_PARTS[name] then
+		return "Body", result.Position, "Chest"
+	elseif STOMACH_PARTS[name] then
+		return "Body", result.Position, "Stomach"
 	end
-	return "Limb", result.Position
+	return "Limb", result.Position, "Limb"
 end
 
 local KILL_POINTS = {
@@ -97,10 +103,11 @@ function CombatService.applyBlasterHit(
 	if not model or not model:IsA("Model") or not CollectionService:HasTag(model, ZOMBIE_TAG) then
 		return false
 	end
-	local region, position = CombatService.hitRegion(model, origin, direction)
-	if region == "Head" then
-		damage *= Config.Zombie.HeadshotMultiplier
-	end
+	local region, position, zone = CombatService.hitRegion(model, origin, direction)
+	-- Multipliers belong to the gun in the shooter's hands (the equipped Tool carries its WeaponName).
+	local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
+	local weaponName = tool and tool:GetAttribute("WeaponName") :: string?
+	damage *= Config.damageMultiplier(weaponName, zone)
 	CombatService.damageZombie(player, humanoid, damage, region, position)
 	return true
 end

@@ -553,3 +553,4 @@ label({
 ---------------------------------------------------------------- Debug panel (F2)
 
 require(script:WaitForChild("DebugPanel")).start(gui)
+require(script:WaitForChild("ZombieHealthBars")).start()

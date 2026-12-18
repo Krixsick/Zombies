@@ -6,7 +6,7 @@ local Config = {}
 
 ---------------------------------------------------------------- Points
 Config.Points = {
-	Start = 500, -- [SHEET] (x start round if starting later)
+	Start = 0, -- overrides the sheet's 500 (our choice)
 	Hit = 10, -- [SHEET] any non-lethal bullet hit
 	KillLimb = 50, -- [SHEET]
 	KillBody = 60, -- [SHEET]
@@ -80,7 +80,7 @@ Config.Zombie = {
 	AttackDamage = 45, -- [ASSUMPTION] 3 hits downs a 100 HP player
 	AttackCooldown = 1.2, -- [ASSUMPTION]
 	BoardTearSeconds = 1.5, -- [ASSUMPTION] time to rip one board
-	HeadshotMultiplier = 2, -- [ASSUMPTION]
+	HeadshotMultiplier = 2, -- [ASSUMPTION] default for guns without their own "headshot" in Config.Weapons
 	CorpseSeconds = 4, -- ragdoll stays this long, then fades out
 	RepathSeconds = 0.6,
 }
@@ -88,8 +88,11 @@ Config.Zombie = {
 ---------------------------------------------------------------- Players
 Config.Player = {
 	MaxHealth = 100, -- [SHEET] base 100
+	-- Height of the head's center above the floor. Players are scaled to this on spawn so every
+	-- avatar is as tall as a zombie (default R15 zombie measures 4.78; update if the zombie rig changes).
+	EyeHeight = 4.78,
 	WalkSpeed = 16,
-	SprintSpeed = 23, -- [ASSUMPTION]
+	SprintSpeed = 27, -- [ASSUMPTION]
 	RegenDelay = 4, -- [ASSUMPTION] seconds without damage before healing
 	RegenPerSecond = 40, -- [ASSUMPTION]
 	DownedWalkSpeed = 3,
@@ -133,14 +136,20 @@ export type WeaponDef = {
 	recoilMax: Vector2,
 	-- How hard the gun kicks back on screen.
 	kick: number,
+	-- Damage multipliers by where the bullet lands. Left out = Zombie.HeadshotMultiplier for the head, x1 elsewhere.
+	headshot: number?,
+	chest: number?,
+	stomach: number?,
 }
 
 Config.Weapons = {
+	-- MR6 (starting pistol): damage, mag, reserve, fire rate and mode from the sheet's "Weapon damage" tab.
 	Pistol = {
 		Template = "Pistol", Cost = 0,
-		damage = 40, magazineSize = 8, reserve = 64, rateOfFire = 400, fireMode = "Semi",
+		damage = 20, magazineSize = 8, reserve = 80, rateOfFire = 500, fireMode = "Semi",
 		spread = 1.5, raysPerShot = 1, reloadTime = 1.2,
 		recoilMin = Vector2.new(-3, 14), recoilMax = Vector2.new(3, 20), kick = 6,
+		headshot = 3.5, chest = 1.25, stomach = 1.1,
 	},
 	Carbine = {
 		Template = "Carbine", Cost = 500,
@@ -177,6 +186,19 @@ function Config.ammoCost(weaponName: string): number
 end
 
 ---------------------------------------------------------------- Helpers
+-- Damage multiplier for a bullet from this gun. zone = "Head", "Chest", "Stomach" or "Limb".
+function Config.damageMultiplier(weaponName: string?, zone: string): number
+	local def = if weaponName then Config.Weapons[weaponName] else nil
+	if zone == "Head" then
+		return (def and def.headshot) or Config.Zombie.HeadshotMultiplier
+	elseif zone == "Chest" then
+		return (def and def.chest) or 1
+	elseif zone == "Stomach" then
+		return (def and def.stomach) or 1
+	end
+	return 1
+end
+
 function Config.zombieCount(round: number, playerCount: number): number
 	local col = math.clamp(playerCount, 1, 4)
 	local last = #Config.ZombieCounts
