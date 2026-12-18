@@ -32,6 +32,7 @@ local PlayerService = require(Systems.PlayerService)
 local ZombieService = require(Systems.ZombieService)
 local CombatService = require(Systems.CombatService)
 local GameLoop = require(Systems.GameLoop)
+local DebugService = require(Systems.DebugService)
 
 local function cannotInteract(player: Player): boolean
 	return not PlayerService.isStanding(player) or State.get("Phase") == "GameOver"
@@ -45,5 +46,7 @@ PlayerService.setSpawnPointProvider(MapService.randomPlayerSpawn)
 ZombieService.init()
 CombatService.init()
 PlayerService.init()
+DebugService.skipRound = GameLoop.skipRound
+DebugService.init()
 
 GameLoop.run()

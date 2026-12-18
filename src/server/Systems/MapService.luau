@@ -299,6 +299,19 @@ function MapService.init(): Instance
 	return map
 end
 
+-- Debug: open every door and debris pile.
+function MapService.openAllDoors()
+	local doors = MapService.map and (MapService.map :: Instance):FindFirstChild("Doors")
+	if not doors then
+		return
+	end
+	for _, door in doors:GetChildren() do
+		if door:IsA("Model") then
+			openDoor(door)
+		end
+	end
+end
+
 -- Restore doors and zones for a new game.
 function MapService.reset()
 	local map = MapService.map

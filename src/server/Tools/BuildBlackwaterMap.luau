@@ -358,6 +358,20 @@ wallBuy("Shotgun", Vector3.new(-48.9, 6, 66), E) -- Street west facade
 wallBuy("SMG", Vector3.new(79.0 - 0.1, 6, -10), W) -- Club east wall
 wallBuy("Assault Rifle", Vector3.new(65, 6, 78.9), S) -- Alley north wall
 
+-- Debug teleport points (used by the debug panel), a few studs in front of each zone's wall buy.
+local function debugSpawn(zoneId: string, pos: Vector3, facing: Vector3)
+	local zone = zones:FindFirstChild(zoneId) :: Instance
+	local p = box(CFrame.lookAt(pos, pos + facing), Vector3.new(2, 0.2, 2), Color3.new(), Enum.Material.SmoothPlastic, zone, "DebugSpawn")
+	p.Transparency = 1
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+end
+debugSpawn("Tenement", Vector3.new(-23, 1, -8), E)
+debugSpawn("Street", Vector3.new(-43, 1, 66), E)
+debugSpawn("Club", Vector3.new(73, 1, -10), W)
+debugSpawn("Alley", Vector3.new(65, 1, 73), S)
+
 ---------------------------------------------------------------- Player spawns
 
 for i, xz in { { -8, -6 }, { 8, -6 }, { -8, 6 }, { 8, 6 } } do

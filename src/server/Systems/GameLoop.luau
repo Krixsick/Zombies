@@ -75,7 +75,7 @@ local function playRound()
 	State.banner("ROUND " .. round, 3)
 
 	while not gameOver and remaining > 0 do
-		if queue > 0 and ZombieService.aliveCount() < Config.Rounds.MaxAlive then
+		if queue > 0 and ZombieService.aliveCount() < Config.Rounds.MaxAlive and not State.get("DebugPauseSpawns") then
 			local spawner = pickSpawner()
 			if spawner then
 				local kind = Config.rollSpeed(round, rng)
@@ -99,6 +99,16 @@ local function resetGame()
 	State.set("InstaKill", false)
 	State.set("PointsMultiplier", 1)
 	PlayerService.resetForNewGame()
+end
+
+-- Debug: end the current round right away.
+function GameLoop.skipRound()
+	if State.get("Phase") ~= "Round" then
+		return
+	end
+	queue = 0
+	ZombieService.clearAll()
+	setRemaining(0)
 end
 
 function GameLoop.run()

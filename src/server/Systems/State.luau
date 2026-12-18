@@ -26,6 +26,8 @@ State.remotes = {
 	Melee = getOrCreate(remotesFolder, "RemoteEvent", "Melee") :: RemoteEvent,
 	-- (zombie, hitPosition, damage, region, killed, shooterUserId) -> every client, for hit effects
 	ZombieHit = getOrCreate(remotesFolder, "RemoteEvent", "ZombieHit") :: RemoteEvent,
+	-- (action, arg) from the debug panel; see DebugService
+	Debug = getOrCreate(remotesFolder, "RemoteEvent", "Debug") :: RemoteEvent,
 }
 
 -- Server-only signals

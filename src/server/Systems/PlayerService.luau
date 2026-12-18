@@ -138,8 +138,8 @@ function PlayerService.damage(player: Player, amount: number)
 	if not PlayerService.isStanding(player) then
 		return
 	end
-	-- Studio testing: set the "God" attribute on a player to ignore zombie damage.
-	if RunService:IsStudio() and player:GetAttribute("God") then
+	-- Debug panel: "God" ignores zombie damage (only for players allowed to debug).
+	if player:GetAttribute("God") and (RunService:IsStudio() or player:GetAttribute("DebugAllowed")) then
 		return
 	end
 	local humanoid = getHumanoid(player) :: Humanoid

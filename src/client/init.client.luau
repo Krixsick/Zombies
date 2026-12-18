@@ -549,3 +549,7 @@ label({
 	TextTransparency = 0.25,
 	Text = "[V] Knife     [Shift] Sprint     [R] Reload     [E] Buy / Rebuild",
 })
+
+---------------------------------------------------------------- Debug panel (F2)
+
+require(script:WaitForChild("DebugPanel")).start(gui)

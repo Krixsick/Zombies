@@ -103,6 +103,13 @@ Config.Player = {
 }
 
 ---------------------------------------------------------------- Barriers
+---------------------------------------------------------------- Debug
+-- The debug panel (F2) works in Studio playtests and for the place owner.
+-- Add other testers' user ids here to let them use it in live servers.
+Config.Debug = {
+	AllowedUserIds = {} :: { number },
+}
+
 Config.Barrier = {
 	RebuildHoldSeconds = 0.6, -- [ASSUMPTION] seconds per board while holding E
 }
@@ -121,6 +128,11 @@ export type WeaponDef = {
 	spread: number,
 	raysPerShot: number,
 	reloadTime: number,
+	-- Camera recoil per shot (degrees per second, X = sideways, Y = up), random between min and max.
+	recoilMin: Vector2,
+	recoilMax: Vector2,
+	-- How hard the gun kicks back on screen.
+	kick: number,
 }
 
 Config.Weapons = {
@@ -128,26 +140,31 @@ Config.Weapons = {
 		Template = "Pistol", Cost = 0,
 		damage = 40, magazineSize = 8, reserve = 64, rateOfFire = 400, fireMode = "Semi",
 		spread = 1.5, raysPerShot = 1, reloadTime = 1.2,
+		recoilMin = Vector2.new(-3, 14), recoilMax = Vector2.new(3, 20), kick = 6,
 	},
 	Carbine = {
 		Template = "Carbine", Cost = 500,
 		damage = 90, magazineSize = 10, reserve = 60, rateOfFire = 300, fireMode = "Semi",
 		spread = 0.8, raysPerShot = 1, reloadTime = 1.6,
+		recoilMin = Vector2.new(-3, 22), recoilMax = Vector2.new(3, 30), kick = 9,
 	},
 	Shotgun = {
 		Template = "Shotgun", Cost = 900,
 		damage = 35, magazineSize = 6, reserve = 36, rateOfFire = 90, fireMode = "Semi",
 		spread = 7, raysPerShot = 6, reloadTime = 2.2,
+		recoilMin = Vector2.new(-5, 38), recoilMax = Vector2.new(5, 48), kick = 14,
 	},
 	SMG = {
 		Template = "SMG", Cost = 1000,
 		damage = 25, magazineSize = 32, reserve = 192, rateOfFire = 800, fireMode = "Auto",
 		spread = 2.5, raysPerShot = 1, reloadTime = 1.6,
+		recoilMin = Vector2.new(-4, 5), recoilMax = Vector2.new(4, 9), kick = 4,
 	},
 	["Assault Rifle"] = {
 		Template = "Assault Rifle", Cost = 1200,
 		damage = 40, magazineSize = 30, reserve = 180, rateOfFire = 600, fireMode = "Auto",
 		spread = 1.5, raysPerShot = 1, reloadTime = 2,
+		recoilMin = Vector2.new(-3, 7), recoilMax = Vector2.new(3, 11), kick = 5,
 	},
 } :: { [string]: WeaponDef }
 

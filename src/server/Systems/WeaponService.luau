@@ -11,7 +11,18 @@ local WeaponService = {}
 
 local templates = ServerStorage:WaitForChild("WeaponTemplates")
 
-local STAT_KEYS = { "damage", "magazineSize", "rateOfFire", "fireMode", "spread", "raysPerShot", "reloadTime" }
+local STAT_KEYS = {
+	"damage",
+	"magazineSize",
+	"rateOfFire",
+	"fireMode",
+	"spread",
+	"raysPerShot",
+	"reloadTime",
+	"recoilMin",
+	"recoilMax",
+	"kick",
+}
 
 function WeaponService.makeTool(weaponName: string): Tool?
 	local def = Config.Weapons[weaponName]
