@@ -95,9 +95,53 @@ local function clearDowned(player: Player)
 	end
 end
 
+-- Avatars come in every size; scale this one uniformly so its head sits at the zombies' height.
+local SCALE_VALUES = { "BodyHeightScale", "BodyWidthScale", "BodyDepthScale", "HeadScale" }
+
+local function eyeHeight(character: Model, humanoid: Humanoid): number?
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local head = character:FindFirstChild("Head") :: BasePart?
+	if not root or not head then
+		return nil
+	end
+	return (head.Position.Y - root.Position.Y) + humanoid.HipHeight + root.Size.Y / 2
+end
+
+local function scaleToEyeHeight(character: Model, humanoid: Humanoid): boolean
+	local current = eyeHeight(character, humanoid)
+	if not current or current <= 0.1 then
+		return false
+	end
+	local factor = Config.Player.EyeHeight / current
+	if math.abs(factor - 1) < 0.02 then
+		return false
+	end
+	for _, name in SCALE_VALUES do
+		local value = humanoid:FindFirstChild(name)
+		if value and value:IsA("NumberValue") then
+			value.Value *= factor
+		end
+	end
+	return true
+end
+
+-- The first reading is taken before the rig has settled, so measure again once the new scale
+-- has been applied and correct the remainder.
+local function matchZombieHeight(character: Model, humanoid: Humanoid)
+	if not scaleToEyeHeight(character, humanoid) then
+		return
+	end
+	task.delay(0.5, function()
+		if character.Parent and humanoid.Health > 0 then
+			scaleToEyeHeight(character, humanoid)
+		end
+	end)
+end
+
 local function onCharacterAdded(player: Player, character: Model)
 	clearDowned(player)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	matchZombieHeight(character, humanoid)
 	-- We handle regen ourselves.
 	local defaultHealth = character:FindFirstChild("Health")
 	if defaultHealth then
