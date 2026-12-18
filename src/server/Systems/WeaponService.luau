@@ -65,7 +65,7 @@ function WeaponService.isFull(tool: Tool): boolean
 	if not def then
 		return true
 	end
-	return (tool:GetAttribute("_ammo") or 0) >= def.magazineSize and (tool:GetAttribute("_reserve") or 0) >= def.reserve
+	return ((tool:GetAttribute("_ammo") :: number?) or 0) >= def.magazineSize and ((tool:GetAttribute("_reserve") :: number?) or 0) >= def.reserve
 end
 
 function WeaponService.refill(tool: Tool)

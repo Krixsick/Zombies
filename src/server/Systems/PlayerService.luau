@@ -126,16 +126,10 @@ end
 
 function PlayerService.spawn(player: Player)
 	local ok, err = pcall(function()
-		(player :: any):LoadCharacterAsync()
+		player:LoadCharacterAsync()
 	end)
 	if not ok then
-		-- Older engines: fall back to LoadCharacter.
-		local ok2, err2 = pcall(function()
-			player:LoadCharacter()
-		end)
-		if not ok2 then
-			warn("Could not spawn", player.Name, err, err2)
-		end
+		warn("Could not spawn", player.Name, err)
 	end
 end
 

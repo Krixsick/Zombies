@@ -41,7 +41,7 @@ local function pickSpawner(): BasePart?
 	if #spawners == 0 then
 		return nil
 	end
-	local near = {}
+	local near: { BasePart } = {}
 	for _, spawner in spawners do
 		for _, player in PlayerService.standingPlayers() do
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

@@ -55,7 +55,7 @@ end
 -- however many zombies are pulling at it.
 function BarrierService.tryTear(model: Model): boolean
 	local now = os.clock()
-	if now - (model:GetAttribute("LastTear") or 0) < Config.Zombie.BoardTearSeconds then
+	if now - ((model:GetAttribute("LastTear") :: number?) or 0) < Config.Zombie.BoardTearSeconds then
 		return false
 	end
 	model:SetAttribute("LastTear", now)
@@ -137,13 +137,13 @@ local function setupBarrier(model: Model)
 		return
 	end
 
-	local boards = {}
+	local boards: { BasePart } = {}
 	for _, child in boardsFolder:GetChildren() do
 		if child:IsA("BasePart") then
 			table.insert(boards, child)
 		end
 	end
-	table.sort(boards, function(a, b)
+	table.sort(boards, function(a: BasePart, b: BasePart)
 		return a.Name < b.Name
 	end)
 
@@ -213,7 +213,7 @@ local function setupBarrier(model: Model)
 				if not BarrierService.rebuildOne(model) then
 					break -- full
 				end
-				local earned = player:GetAttribute("RebuildPointsThisRound") or 0
+				local earned = (player:GetAttribute("RebuildPointsThisRound") :: number?) or 0
 				if earned < rebuildCap() then
 					player:SetAttribute("RebuildPointsThisRound", earned + Config.Points.RebuildBoard)
 					PointsService.add(player, Config.Points.RebuildBoard)

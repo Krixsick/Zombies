@@ -145,7 +145,7 @@ local function largestPart(model: Instance): BasePart?
 end
 
 local function setupDoor(door: Model)
-	local cost = door:GetAttribute("Cost") or 1000
+	local cost = (door:GetAttribute("Cost") :: number?) or 1000
 	local label = door:GetAttribute("Label") or "Door"
 	local host = largestPart(door)
 	if not host then

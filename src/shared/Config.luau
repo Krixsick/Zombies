@@ -96,7 +96,7 @@ Config.Player = {
 	ReviveSeconds = 3, -- [SHEET]
 	BleedOutSeconds = 45, -- [SHEET]
 	MeleeDamage = 150, -- [ASSUMPTION] one-hit kill in round 1
-	MeleeRange = 6,
+	MeleeRange = 7.5, -- reaches zombies standing at a window
 	MeleeCooldown = 0.9,
 	MaxGuns = 2,
 	StartingWeapon = "Pistol",
@@ -108,7 +108,7 @@ Config.Barrier = {
 }
 
 ---------------------------------------------------------------- Weapons
--- Template = which tool in ServerStorage.WeaponTemplates to clone (the Blaster template tools).
+-- Template = which tool in ServerStorage.WeaponTemplates to clone (one per gun, built from the Blaster template with its own model).
 -- Stats override the template's attributes. Ammo refill cost = half the price, rounded up to 10 [SHEET].
 export type WeaponDef = {
 	Template: string,
@@ -125,27 +125,27 @@ export type WeaponDef = {
 
 Config.Weapons = {
 	Pistol = {
-		Template = "Blaster", Cost = 0,
+		Template = "Pistol", Cost = 0,
 		damage = 40, magazineSize = 8, reserve = 64, rateOfFire = 400, fireMode = "Semi",
 		spread = 1.5, raysPerShot = 1, reloadTime = 1.2,
 	},
 	Carbine = {
-		Template = "Blaster", Cost = 500,
+		Template = "Carbine", Cost = 500,
 		damage = 90, magazineSize = 10, reserve = 60, rateOfFire = 300, fireMode = "Semi",
 		spread = 0.8, raysPerShot = 1, reloadTime = 1.6,
 	},
 	Shotgun = {
-		Template = "Blaster", Cost = 900,
+		Template = "Shotgun", Cost = 900,
 		damage = 35, magazineSize = 6, reserve = 36, rateOfFire = 90, fireMode = "Semi",
 		spread = 7, raysPerShot = 6, reloadTime = 2.2,
 	},
 	SMG = {
-		Template = "AutoBlaster", Cost = 1000,
+		Template = "SMG", Cost = 1000,
 		damage = 25, magazineSize = 32, reserve = 192, rateOfFire = 800, fireMode = "Auto",
 		spread = 2.5, raysPerShot = 1, reloadTime = 1.6,
 	},
 	["Assault Rifle"] = {
-		Template = "AutoBlaster", Cost = 1200,
+		Template = "Assault Rifle", Cost = 1200,
 		damage = 40, magazineSize = 30, reserve = 180, rateOfFire = 600, fireMode = "Auto",
 		spread = 1.5, raysPerShot = 1, reloadTime = 2,
 	},

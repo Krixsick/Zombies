@@ -17,7 +17,7 @@ local function mirror(player: Player)
 	for _, name in { "Points", "Kills", "Downs" } do
 		local value = stats:FindFirstChild(name) :: IntValue?
 		if value then
-			value.Value = player:GetAttribute(name) or 0
+			value.Value = (player:GetAttribute(name) :: number?) or 0
 		end
 	end
 end
@@ -48,7 +48,7 @@ function PointsService.reset(player: Player)
 end
 
 function PointsService.get(player: Player): number
-	return player:GetAttribute("Points") or 0
+	return (player:GetAttribute("Points") :: number?) or 0
 end
 
 function PointsService.set(player: Player, amount: number)
@@ -87,7 +87,7 @@ function PointsService.trySpend(player: Player, cost: number): boolean
 end
 
 function PointsService.addStat(player: Player, name: string, amount: number?)
-	player:SetAttribute(name, (player:GetAttribute(name) or 0) + (amount or 1))
+	player:SetAttribute(name, ((player:GetAttribute(name) :: number?) or 0) + (amount or 1))
 end
 
 return PointsService

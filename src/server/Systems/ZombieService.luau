@@ -17,7 +17,7 @@ local ZombieService = {}
 
 local ZOMBIE_TAG = "Zombie"
 -- Roblox-made zombie animation pack clips (placeholder animations).
-local ANIMS = {
+local ANIMS: { [string]: string } = {
 	Idle = "rbxassetid://616158929",
 	Walk = "rbxassetid://616168032",
 	Run = "rbxassetid://616163682",
@@ -45,7 +45,7 @@ local function buildTemplate(): Model
 	desc.LeftLegColor = Color3.fromRGB(45, 42, 40)
 	desc.RightLegColor = Color3.fromRGB(45, 42, 40)
 
-	local model = Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	local model = Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
 	model.Name = "Zombie"
 	local animate = model:FindFirstChild("Animate")
 	if animate then
@@ -130,8 +130,8 @@ local function hasClearLine(from: Vector3, to: Vector3): boolean
 end
 
 local function loadAnimations(humanoid: Humanoid): { [string]: AnimationTrack }
-	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
-	local tracks = {}
+	local animator: Animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	local tracks: { [string]: AnimationTrack } = {}
 	for name, id in ANIMS do
 		local anim = Instance.new("Animation")
 		anim.AnimationId = id
@@ -345,8 +345,9 @@ local function brain(model: Model, humanoid: Humanoid, barrier: Model?)
 				humanoid:MoveTo(outside.Position)
 				task.wait(0.25)
 				tearTimer += 0.25
-				if tearTimer >= Config.Zombie.BoardTearSeconds and BarrierService.tryTear(barrier) and tracks.Attack then
-					tracks.Attack:Play(0.05) -- rip the board off
+				local swing: AnimationTrack? = tracks.Attack
+				if tearTimer >= Config.Zombie.BoardTearSeconds and BarrierService.tryTear(barrier) and swing then
+					swing:Play(0.05) -- rip the board off
 				end
 			end
 			if humanoid.Health <= 0 or not model.Parent then

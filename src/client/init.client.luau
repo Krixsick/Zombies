@@ -135,7 +135,7 @@ local function refreshRow(p: Player)
 	if not row then
 		return
 	end
-	local pts = p:GetAttribute("Points") or 0
+	local pts = (p:GetAttribute("Points") :: number?) or 0
 	row.Text = p.DisplayName .. "   " .. tostring(pts)
 	row.LayoutOrder = if p == player then 1000 else 0
 	row.TextColor3 = if p:GetAttribute("Downed") then BLOOD else CREAM
@@ -173,7 +173,7 @@ end
 
 ---------------------------------------------------------------- Point popups
 
-remotes:WaitForChild("PointsPopup").OnClientEvent:Connect(function(amount: number)
+(remotes:WaitForChild("PointsPopup") :: RemoteEvent).OnClientEvent:Connect(function(amount: number)
 	local row = rows[player]
 	if not row then
 		return
@@ -204,7 +204,7 @@ end)
 ---------------------------------------------------------------- Banners
 
 local bannerToken = 0
-remotes:WaitForChild("Banner").OnClientEvent:Connect(function(text: string, seconds: number)
+(remotes:WaitForChild("Banner") :: RemoteEvent).OnClientEvent:Connect(function(text: string, seconds: number)
 	bannerToken += 1
 	local token = bannerToken
 	bannerLabel.Text = text
@@ -224,7 +224,7 @@ end)
 ---------------------------------------------------------------- Round / status / ammo / downed
 
 local function refreshRound()
-	local round = stateFolder:GetAttribute("Round") or 0
+	local round = (stateFolder:GetAttribute("Round") :: number?) or 0
 	roundLabel.Text = if round > 0 then tostring(round) else ""
 end
 stateFolder:GetAttributeChangedSignal("Round"):Connect(refreshRound)
@@ -233,11 +233,11 @@ refreshRound()
 RunService.RenderStepped:Connect(function()
 	-- Status line
 	local phase = stateFolder:GetAttribute("Phase")
-	local countdown = stateFolder:GetAttribute("Countdown") or 0
+	local countdown = (stateFolder:GetAttribute("Countdown") :: number?) or 0
 	if phase == "Intermission" and countdown > 0 then
 		statusLabel.Text = "Next round in " .. countdown
 	elseif phase == "Round" then
-		statusLabel.Text = "Zombies left: " .. tostring(stateFolder:GetAttribute("ZombiesLeft") or 0)
+		statusLabel.Text = "Zombies left: " .. tostring((stateFolder:GetAttribute("ZombiesLeft") :: number?) or 0)
 	elseif phase == "Waiting" then
 		statusLabel.Text = "Waiting for players..."
 	else
@@ -248,8 +248,8 @@ RunService.RenderStepped:Connect(function()
 	local character = player.Character
 	local tool = character and character:FindFirstChildOfClass("Tool")
 	if tool and tool:GetAttribute("WeaponName") then
-		local ammo = tool:GetAttribute("_ammo") or 0
-		local reserve = tool:GetAttribute("_reserve") or 0
+		local ammo = (tool:GetAttribute("_ammo") :: number?) or 0
+		local reserve = (tool:GetAttribute("_reserve") :: number?) or 0
 		ammoLabel.Text = tostring(ammo) .. " / " .. tostring(reserve)
 		ammoLabel.TextColor3 = if ammo == 0 then BLOOD else CREAM
 		weaponLabel.Text = string.upper(tool.Name)
@@ -262,7 +262,7 @@ RunService.RenderStepped:Connect(function()
 	local downed = player:GetAttribute("Downed") == true
 	downedOverlay.Visible = downed
 	if downed then
-		local at = player:GetAttribute("BleedOutAt")
+		local at = player:GetAttribute("BleedOutAt") :: number?
 		if at then
 			local left = math.max(0, math.ceil(at - Workspace:GetServerTimeNow()))
 			downedText.Text = "YOU ARE DOWN - a teammate can revive you (" .. left .. "s)"
@@ -423,7 +423,7 @@ local function damageNumber(position: Vector3, damage: number, region: string, k
 	Debris:AddItem(anchor, 0.85)
 end
 
-remotes:WaitForChild("ZombieHit").OnClientEvent:Connect(
+(remotes:WaitForChild("ZombieHit") :: RemoteEvent).OnClientEvent:Connect(
 	function(zombie: Model?, position: Vector3, damage: number, region: string, killed: boolean, shooterUserId: number)
 		if zombie and zombie.Parent then
 			flash(zombie)
@@ -436,6 +436,8 @@ remotes:WaitForChild("ZombieHit").OnClientEvent:Connect(
 )
 
 ---------------------------------------------------------------- Knife swing + controls hint
+
+local swingKnifeOnScreen: () -> ()
 
 local SLASH_ANIM = "rbxassetid://522635514" -- default R15 tool slash
 local slashTrack: AnimationTrack? = nil
@@ -463,6 +465,68 @@ if player.Character then
 	task.spawn(loadSlash, player.Character)
 end
 
+-- First-person knife: a simple blade that sweeps across the screen in front of the camera.
+local function buildKnife(): Model
+	local knife = Instance.new("Model")
+	knife.Name = "FirstPersonKnife"
+	local function piece(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): Part
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Size = size
+		p.Color = color
+		p.Material = material
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p:SetAttribute("Offset", offset)
+		p.Parent = knife
+		return p
+	end
+	piece("Handle", Vector3.new(0.14, 0.14, 0.55), CFrame.new(0, 0, 0.3), Color3.fromRGB(45, 32, 24), Enum.Material.Wood)
+	piece("Guard", Vector3.new(0.32, 0.06, 0.06), CFrame.new(0, 0, 0.02), Color3.fromRGB(80, 80, 85), Enum.Material.Metal)
+	piece("Blade", Vector3.new(0.05, 0.13, 0.85), CFrame.new(0, 0.01, -0.42), Color3.fromRGB(205, 210, 215), Enum.Material.Metal)
+	return knife
+end
+
+local knifeModel: Model? = nil
+local knifeSwingToken = 0
+
+swingKnifeOnScreen = function()
+	knifeSwingToken += 1
+	local token = knifeSwingToken
+	local camera = Workspace.CurrentCamera
+	if not knifeModel then
+		knifeModel = buildKnife()
+	end
+	local knife = knifeModel :: Model
+	knife.Parent = camera
+	local duration = 0.28
+	local start = os.clock()
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(function()
+		local t = math.clamp((os.clock() - start) / duration, 0, 1)
+		if token ~= knifeSwingToken or t >= 1 then
+			conn:Disconnect()
+			if token == knifeSwingToken then
+				knife.Parent = nil
+			end
+			return
+		end
+		-- Sweep from upper right to lower left, blade pointing forward.
+		local eased = 1 - (1 - t) ^ 3
+		local hand = camera.CFrame
+			* CFrame.new(1.1 - 2.0 * eased, 0.35 - 0.9 * eased, -1.8)
+			* CFrame.Angles(math.rad(-20 + 30 * eased), math.rad(25 - 70 * eased), math.rad(-60 + 40 * eased))
+		for _, part in knife:GetChildren() do
+			if part:IsA("BasePart") then
+				part.CFrame = hand * ((part:GetAttribute("Offset") :: CFrame?) or CFrame.identity)
+			end
+		end
+	end)
+end
+
 meleeAction.Pressed:Connect(function()
 	local now = os.clock()
 	if now - lastSwing < Config.Player.MeleeCooldown or player:GetAttribute("Downed") then
@@ -473,6 +537,7 @@ meleeAction.Pressed:Connect(function()
 		slashTrack:Play(0.05)
 		slashTrack:AdjustSpeed(1.5)
 	end
+	swingKnifeOnScreen()
 end)
 
 label({
